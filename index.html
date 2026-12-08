@@ -1,0 +1,608 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Portfolio case study written with help from Claude Code (Anthropic's Claude), reviewed by Brianna. -->
+<title>The Casebook · Case Study</title>
+<meta name="description" content="The Casebook: an iPad reading companion that keeps the evidence for mystery readers. UX case study.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@500&display=swap">
+<style>
+/* Layout: Colin Reitz's case-study system. Title column (400fr) left, body column (880fr) right, 64px gap.
+   Dark hero and closing, light middle sections. Images sit in the body column only. */
+:root {
+  --dark: #0f1014;
+  --dark-fg: #dadada;
+  --light: #dadada;
+  --light-fg: #000000;
+  --panel: #19191e;
+  --muted: rgba(197, 196, 197, 0.6);
+  --font: "Hanken Grotesk", "Helvetica Neue", Helvetica, Arial, sans-serif;
+
+  /* type scale, 1360–1919 (the reference's 1440 values) */
+  --h1: 72px;
+  --lead: 36px;
+  --small: 22px;
+  --small-lh: 1.35;
+  --p-small: 14px;
+  --side: 48px;
+  --sec: 104px;
+  color-scheme: dark;
+}
+@media (min-width: 1920px) { :root { --h1: 88px; --lead: 44px; --side: 40px; } }
+@media (max-width: 1359px) { :root { --h1: 64px; --lead: 28px; --small: 18px; --small-lh: 1.3; } }
+@media (max-width: 1023px) { :root { --h1: 48px; --lead: 26px; --small-lh: 1.35; --p-small: 12px; --side: 24px; --sec: 80px; } }
+@media (max-width: 599px)  { :root { --h1: 32px; --lead: 24px; --side: 16px; --sec: 64px; } }
+
+* { box-sizing: border-box; }
+html { background: var(--dark); }
+body {
+  margin: 0;
+  background: var(--dark);
+  color: var(--dark-fg);
+  font-family: var(--font);
+  font-weight: 500;
+  font-size: var(--small);
+  line-height: var(--small-lh);
+  letter-spacing: 0.01em;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+img { display: block; max-width: 100%; height: auto; }
+a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
+a:hover { opacity: 0.7; }
+:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+h1, h2, h3, p, ul, ol, dl, dd, figure { margin: 0; }
+h1, h2, h3 { font-weight: 500; }
+
+.side {
+  padding-left: max(var(--side), env(safe-area-inset-left, 0px));
+  padding-right: max(var(--side), env(safe-area-inset-right, 0px));
+}
+.skip { position: absolute; left: -9999px; }
+.skip:focus { left: 16px; top: 16px; background: var(--dark); color: var(--dark-fg); padding: 8px 12px; z-index: 9; }
+
+/* Sections */
+.sec { padding-block: var(--sec); }
+.dark { background: var(--dark); color: var(--dark-fg); }
+.light { background: var(--light); color: var(--light-fg); }
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 400fr) minmax(0, 880fr);
+  column-gap: 64px;
+}
+.grid + .grid { margin-top: 96px; }
+.grid > * { min-width: 0; }
+.col2 { grid-column: 2; }
+.title { font-size: var(--small); line-height: var(--small-lh); letter-spacing: 0.01em; }
+.lead { font-size: var(--lead); line-height: 1.2; letter-spacing: 0; text-wrap: pretty; }
+.lead + .lead { margin-top: 20px; }
+.copy { margin-top: 32px; }
+.copy > * + * { margin-top: var(--p-small); }
+.copy:first-child { margin-top: 0; }
+.media { margin-top: 96px; }
+
+
+/* Top bar: name and credits */
+.topbar { padding-block: 40px 0; display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap; font-size: 16px; line-height: 1.4; letter-spacing: 0.01em; }
+.topbar p { display: flex; flex-direction: column; }
+.topbar .name { color: var(--dark-fg); }
+.topbar span { color: var(--muted); }
+.topbar .credits { text-align: right; }
+@media (max-width: 599px) { .topbar { flex-direction: column; } .topbar .credits { text-align: left; } }
+
+/* Hero */
+.hero { padding-top: 40px; padding-bottom: var(--sec); }
+.hero-top {
+  display: grid;
+  grid-template-columns: minmax(0, 880fr) minmax(0, 400fr);
+  column-gap: 64px;
+  align-items: start;
+}
+.hero h1 { font-size: var(--h1); line-height: 1; letter-spacing: -0.02em; margin-top: 78px; }
+.hero .intro > * + * { margin-top: var(--p-small); }
+.hero .media { margin-top: 120px; }
+
+/* Lists with hairlines */
+.rules { list-style: none; padding: 0; }
+.rules li { padding-block: 14px; border-top: 1px solid color-mix(in srgb, currentColor 22%, transparent); }
+.rules li:last-child { border-bottom: 1px solid color-mix(in srgb, currentColor 22%, transparent); }
+.rules.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; }
+.rules.two li:nth-last-child(2):nth-child(odd) { border-bottom: 1px solid color-mix(in srgb, currentColor 22%, transparent); }
+.rules .k { display: block; opacity: 0.55; }
+.shift li { display: grid; grid-template-columns: minmax(0, 1fr) 28px minmax(0, 1.3fr); gap: 12px; }
+.shift .from { opacity: 0.5; }
+.plain { padding-left: 1.1em; }
+.plain li + li { margin-top: 6px; }
+.num { font-variant-numeric: tabular-nums; }
+.persona dt { opacity: 0.55; }
+.persona dd + dt { margin-top: var(--p-small); }
+
+/* Image panels and carousels */
+.panel { background: var(--panel); border-radius: 12px; padding: 32px; }
+.panel img { border-radius: 6px; width: 100%; }
+.cap { margin-top: 14px; font-size: 16px; line-height: 1.4; opacity: 0.6; min-height: 1.4em; }
+.carousel { position: relative; }
+.track {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  border-radius: 6px;
+}
+.track::-webkit-scrollbar { display: none; }
+.slide { flex: 0 0 100%; scroll-snap-align: start; display: grid; place-items: center; }
+.slide img { max-height: 620px; width: auto; max-width: 100%; }
+.slide.portrait img { max-height: 620px; }
+.nav-btn {
+  position: absolute; top: calc(50% - 22px); transform: translateY(-50%);
+  width: 44px; height: 44px; border-radius: 50%;
+  border: 0; background: rgba(15, 16, 20, 0.72); color: #efefef;
+  font: 500 22px/1 var(--font); cursor: pointer; display: grid; place-items: center;
+}
+.nav-btn:hover { background: rgba(15, 16, 20, 0.92); }
+.nav-btn.prev { left: 12px; }
+.nav-btn.next { right: 12px; }
+.nav-btn[disabled] { opacity: 0.25; cursor: default; }
+.dots { display: flex; justify-content: center; gap: 8px; margin-top: 20px; list-style: none; padding: 0; }
+.dots button { width: 18px; height: 18px; padding: 6px; border: 0; background: none; cursor: pointer; }
+.dots button::before { content: ""; display: block; width: 6px; height: 6px; border-radius: 50%; background: #efefef; opacity: 0.35; }
+.dots button[aria-current="true"]::before { opacity: 1; }
+
+/* Hero video */
+.hero-video video { display: block; width: 100%; height: auto; border-radius: 6px; background: #f3ecdd; }
+.print-only { display: none; }
+@media print { .hero-video video { display: none; } .print-only { display: block; width: 100%; border-radius: 6px; } }
+@media (prefers-reduced-motion: reduce) { .hero-video video { animation: none; } }
+
+/* Side-by-side comparison: spans both columns */
+.compare { grid-column: 1 / -1; margin-top: 64px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.compare figure { background: var(--panel); border-radius: 12px; padding: 24px; }
+.compare img { width: 100%; border-radius: 6px; }
+.compare figcaption { margin-top: 14px; font-size: 16px; line-height: 1.4; color: #efefef; opacity: 0.6; }
+@media (max-width: 1023px) { .compare { margin-top: 40px; } .compare figure { padding: 16px; } }
+@media (max-width: 599px) { .compare { grid-template-columns: minmax(0, 1fr); } .compare figure { padding: 12px; } }
+
+/* Swatches */
+
+
+/* Responsive */
+@media (max-width: 1023px) {
+  .grid, .hero-top { grid-template-columns: minmax(0, 1fr); row-gap: 24px; }
+  .col2 { grid-column: 1; }
+  .hero h1 { margin-top: 32px; }
+  .media, .hero .media { margin-top: 56px; }
+  .panel { padding: 20px; }
+}
+@media (max-width: 599px) {
+  .rules.two { grid-template-columns: minmax(0, 1fr); }
+  .rules.two li:nth-last-child(2):nth-child(odd) { border-bottom: 0; }
+  .shift li { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .shift .arrow { display: none; }
+  .panel { padding: 12px; }
+  .nav-btn { width: 36px; height: 36px; font-size: 18px; }
+}
+@media (prefers-reduced-motion: no-preference) { .track { scroll-behavior: smooth; } }
+
+/* Print / PDF: expand carousels, keep section colors */
+@media print {
+  html, body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .skip, .nav-btn, .dots { display: none !important; }
+  .track { display: block; overflow: visible; }
+  .slide { display: block; margin-bottom: 24px; break-inside: avoid; }
+  .slide img { max-height: 760px; margin: 0 auto; }
+  .slide[data-cap]::after { content: attr(data-cap); display: block; margin-top: 10px; font-size: 14px; color: #efefef; opacity: 0.6; text-align: center; }
+  .cap { display: none; }
+  .grid, figure, .panel, li { break-inside: avoid; }
+  .sec { padding-block: 72px; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<!-- HERO (dark) -->
+<header class="dark side">
+  <div class="topbar">
+    <p class="byline"><span class="name">Brianna Kwan</span><span>UX research, design and iPad build</span></p>
+    <p class="credits"><span>Human–Computer Interaction, University of Pennsylvania</span><span>Fall 2026 · with Tiffany He and Hemosoo Woo</span></p>
+  </div>
+  <div class="hero">
+    <div class="hero-top">
+      <h1>The Casebook</h1>
+      <div class="intro">
+        <p>A spoiler-safe evidence notebook that helps mystery readers solve the case as they read. Capturing a clue takes seconds, and the app turns those notes into an evidence board, a timeline and ranked theories. Before the next chapter, a recap built only from pages already read brings everything back without giving anything away.</p>
+      </div>
+    </div>
+    <div class="grid">
+      <div class="col2 media">
+        <figure class="panel hero-video"><video autoplay muted loop playsinline preload="auto" poster="assets/app-walkthrough-poster.jpg" width="1194" height="834" aria-label="Walkthrough of the built app on iPad: home, evidence board, Quick Capture, Sort, Cast, Timeline, Theories, Recap and The Book."><source src="assets/app-walkthrough.mp4" type="video/mp4"></video><img class="print-only" src="assets/app-walkthrough-poster.jpg" alt="The Casebook home screen in the built app."></figure>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- PROBLEM -->
+<section class="sec light side" aria-labelledby="t-problem">
+  <div class="grid">
+    <h2 class="title" id="t-problem">Problem</h2>
+    <div>
+      <p class="lead">Mystery readers forget the clue that matters between short reading sessions, and looking it up online risks spoiling the ending.</p>
+      <div class="copy">
+        <p>Mysteries reward close attention, but most people read them in bursts: thirty minutes on a phone, a book club chapter each week. Names blur and small details fade. Note-taking apps take more effort than a casual reader will spend. Mystery games solve this by holding onto your evidence for you. Books don't.</p>
+        <p>How readers keep track today, in their own words:</p>
+        <ul class="rules">
+          <li><span class="k">Memory</span>"I keep a lot of it in my head (for better or for worse)."</li>
+          <li><span class="k">Flipping back</span>"flip back to a previous mention of the clue"</li>
+          <li><span class="k">Looking online</span>"I'm either left confused or I look online."</li>
+          <li><span class="k">Note-taking</span>"nope too much work"</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- RESEARCH -->
+<section class="sec light side" aria-labelledby="t-research">
+  <div class="grid">
+    <h2 class="title" id="t-research">Research</h2>
+    <div>
+      <p class="lead">We surveyed five mystery readers and players with twelve open questions about how they read, what they track, and what tools they had tried.</p>
+      <div class="copy">
+        <p>Mystery fans are a small group, and some answers were a single word, so we read every response closely. We first misread the effort scale and had to correct our findings, which taught me to check our own reading of the data.</p>
+        <p class="num">3 of 5 use no tool at all. 4 of 5 had forgotten a detail that turned out to matter. 5 of 5 keep characters straight by something other than their name.</p>
+        <ul class="rules two">
+          <li><span class="k">01</span>Low tolerance for tracking. Any tracking has to cost almost nothing.</li>
+          <li><span class="k">02</span>Memory is the main tool, and it fails.</li>
+          <li><span class="k">03</span>People are tracked by trait, not by name.</li>
+          <li><span class="k">04</span>Motive and psychology matter as much as clues.</li>
+          <li><span class="k">05</span>A satisfying mystery is fair and adds up.</li>
+          <li><span class="k">06</span>The line between known and suspected is fuzzy, especially with a biased narrator.</li>
+          <li><span class="k">07</span>Theories evolve, sometimes into tunnel vision.</li>
+          <li><span class="k">08</span>Mysteries are social. Book clubs read in set chunks and fill each other's gaps.</li>
+          <li><span class="k">09</span>Games set the standard: they hold onto your evidence for you.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PERSONA -->
+<section class="sec light side" aria-labelledby="t-persona">
+  <div class="grid">
+    <h2 class="title" id="t-persona">Persona</h2>
+    <div>
+      <p class="lead">Charlotte is a college student who reads mysteries on a Kindle or phone in short bursts.</p>
+      <dl class="copy persona">
+        <dt>Goals</dt><dd>Enjoy the puzzle, have a theory of her own, and keep up without rereading.</dd>
+        <dt>Behaviors</dt><dd>Keeps clues in her head, flips back to find an earlier mention, and remembers characters by a trait or relationship rather than a name.</dd>
+        <dt>Frustrations</dt><dd>Forgets names and details between sessions. Looking things up online risks spoilers. Note-taking feels like "too much work."</dd>
+        <dt>Needs</dt><dd>Tracking that costs almost nothing, and character reminders built on traits.</dd>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<!-- RETHINKING -->
+<section class="sec light side" aria-labelledby="t-rethink">
+  <div class="grid">
+    <h2 class="title" id="t-rethink">Rethinking the Board</h2>
+    <div>
+      <p class="lead">Our first concept was an evidence board with pins and string. Our TA said it read as a classic conspiracy board, so we went back to the research.</p>
+      <div class="copy">
+        <p>We kept what readers need from a board and replaced the clichés with structures that match how they already think.</p>
+        <ul class="rules shift">
+          <li><span class="from">Pinned cards for each person</span><span class="arrow">→</span><span>A cast list with trait tags, like "the nosy cook"</span></li>
+          <li><span class="from">String between clues</span><span class="arrow">→</span><span>A claims ledger: Happened, Someone said, I think</span></li>
+          <li><span class="from">A board of competing webs</span><span class="arrow">→</span><span>A suspect lineup you drag into order</span></li>
+          <li><span class="from">A theory drawn as a map</span><span class="arrow">→</span><span>"Make your case," with the loose ends it leaves</span></li>
+          <li><span class="from">A static, finished board</span><span class="arrow">→</span><span>A spoiler-safe recap built from your own notes</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SKETCHES -->
+<section class="sec light side" aria-labelledby="t-sketches">
+  <div class="grid">
+    <h2 class="title" id="t-sketches">Sketches</h2>
+    <div>
+      <p class="lead">Each of us sketched alone before comparing. The same ideas kept appearing: a shelf of cases, a sorting step, a timeline of the night, and solid versus dashed lines for certainty.</p>
+      <div class="copy">
+        <p>We also had to choose a device. A web app was awkward here, since nobody opens a laptop to read a novel. A tablet sits beside a printed book or replaces a Kindle, has room for a board and a timeline, and works with a finger. Every frame was designed for an iPad Pro 11" in landscape, at 1194 × 834.</p>
+      </div>
+    </div>
+    <div class="col2 media">
+      <div class="panel carousel" role="region" aria-roledescription="carousel" aria-label="Sketches">
+        <div class="track" tabindex="0">
+          <div class="slide" data-cap="My sketches: home, recap and board"><img src="assets/sketch-brianna-1.jpg" alt="Pencil sketches: a home screen with resume buttons, a recap of linked notes, and a board with a notes drawer." loading="lazy"></div>
+          <div class="slide" data-cap="My sketches: characters, timeline, and the first Happened / Someone said / I think sort"><img src="assets/sketch-brianna-2.jpg" alt="Pencil sketches: a characters page, a timeline with drag-and-drop cards, and a To Be Sorted page with three columns." loading="lazy"></div>
+          <div class="slide portrait" data-cap="Hemosoo: quick capture, a certainty meter and competing theories"><img src="assets/sketch-hemosoo.jpg" alt="Ink sketches on lined paper: case summary, evidence board, theories with a certainty bar, quick capture types, and a timeline." loading="lazy"></div>
+          <div class="slide portrait" data-cap="Tiffany: the board, with dashed lines for claims"><img src="assets/sketch-tiffany-1.jpg" alt="Grid-paper sketch: an evidence board with suspect, evidence and dashed claim cards, and a spotlight view with connection details." loading="lazy"></div>
+          <div class="slide portrait" data-cap="Tiffany: the night of the murder, and what do we know at 9:30?"><img src="assets/sketch-tiffany-2.jpg" alt="Grid-paper sketch: a night-of-the-murder timeline with an estimated murder window, and a What do we know at 9:30 view." loading="lazy"></div>
+        </div>
+      </div>
+      <p class="cap" aria-live="polite"></p>
+    </div>
+  </div>
+</section>
+
+<!-- LO-FI -->
+<section class="sec light side" aria-labelledby="t-lofi">
+  <div class="grid">
+    <h2 class="title" id="t-lofi">Low Fidelity</h2>
+    <div>
+      <p class="lead">Nine screens built around one loop: capture a clue in seconds, sort it later, connect it, place it in time, test a theory, and recap before the next session.</p>
+      <div class="copy">
+        <p>Three decisions carried through to the final app. Solid lines mean the story showed it and dashed lines mean someone claimed it. The app never judges: overlapping alibis are shaded but never labeled "contradiction," and theories are never scored. Spoiler safety is structural: the recap only shows notes from chapters you have read.</p>
+      </div>
+    </div>
+    <div class="col2 media">
+      <div class="panel carousel" role="region" aria-roledescription="carousel" aria-label="Lo-fi screens">
+        <div class="track" tabindex="0">
+          <div class="slide" data-cap="01 Bookshelf"><img src="assets/lofi-01-bookshelf.jpg" alt="Lo-fi bookshelf screen" loading="lazy"></div>
+          <div class="slide" data-cap="02 Recap, built only from your notes"><img src="assets/lofi-02-recap.jpg" alt="Lo-fi recap screen" loading="lazy"></div>
+          <div class="slide" data-cap="03 Spotlight board"><img src="assets/lofi-03-board.jpg" alt="Lo-fi spotlight board" loading="lazy"></div>
+          <div class="slide" data-cap="04 Quick capture, stamped with the chapter"><img src="assets/lofi-04-capture.jpg" alt="Lo-fi quick capture modal" loading="lazy"></div>
+          <div class="slide" data-cap="05 Sort: Happened / Someone said / I think"><img src="assets/lofi-05-sort.jpg" alt="Lo-fi sort screen with three columns" loading="lazy"></div>
+          <div class="slide" data-cap="06 Cast, headlined by trait"><img src="assets/lofi-06-cast.jpg" alt="Lo-fi cast screen with trait-first cards" loading="lazy"></div>
+          <div class="slide" data-cap="07 Timeline"><img src="assets/lofi-07-night.jpg" alt="Lo-fi timeline of the night of the murder" loading="lazy"></div>
+          <div class="slide" data-cap="08 Timeline Details"><img src="assets/lofi-08-930.jpg" alt="Lo-fi what do we know at 9:30 screen" loading="lazy"></div>
+          <div class="slide" data-cap="09 Theories and lineup"><img src="assets/lofi-09-theories.jpg" alt="Lo-fi theories screen with a lineup and two theories" loading="lazy"></div>
+        </div>
+      </div>
+      <p class="cap" aria-live="polite"></p>
+    </div>
+  </div>
+</section>
+
+<!-- CRITIQUE -->
+<section class="sec light side" aria-labelledby="t-critique">
+  <div class="grid">
+    <h2 class="title" id="t-critique">Critique</h2>
+    <div>
+      <p class="lead">Our first hi-fi had a navy sidebar, red badges and rounded app chrome. In the critique studio, classmates thought it was a game.</p>
+      <div class="copy">
+        <p>The feedback was concrete, so we redesigned before writing any code:</p>
+        <ul class="plain">
+          <li>Make it obvious this is for tracking evidence while reading.</li>
+          <li>Turn the board's connection side panel into a pop-up.</li>
+          <li>Limit the design to three typefaces.</li>
+          <li>Give each screen one clear focal point and primary action.</li>
+          <li>Let readers change the board's background.</li>
+          <li>Make it obvious how to draw a connection.</li>
+          <li>Connect to the book itself, so readers can highlight there.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="col2 media">
+      <div class="panel carousel" role="region" aria-roledescription="carousel" aria-label="Before and after the critique">
+        <div class="track" tabindex="0">
+          <div class="slide" data-cap="Before: app chrome, a permanent side panel, and color doing all the work"><img src="assets/hifi1-board.jpg" alt="First hi-fi board with a navy sidebar, colored badges and a permanent connection panel." loading="lazy"></div>
+          <div class="slide" data-cap="After: a casebook, with roman-numeral tabs, paper slips, a first-use thread hint and line styles that don't rely on color"><img src="assets/hifi2-04_evidence-board.jpg" alt="Final hi-fi board in an editorial casebook style with a How to draw a thread hint and a line-style legend." loading="lazy"></div>
+          <div class="slide" data-cap="Before: the first timeline"><img src="assets/hifi1-timeline.jpg" alt="First hi-fi timeline" loading="lazy"></div>
+          <div class="slide" data-cap="After: The Night of the Murder"><img src="assets/hifi2-08_timeline.jpg" alt="Final hi-fi timeline" loading="lazy"></div>
+          <div class="slide" data-cap="The connection panel became a pop-up that separates what the story says from my interpretation"><img src="assets/hifi2-04b_board.jpg" alt="Board with the new-thread pop-up: verb, certainty, what the story says and my interpretation." loading="lazy"></div>
+          <div class="slide" data-cap="Readers choose the board's paper. Every option keeps text above 4.5:1 contrast"><img src="assets/hifi2-04d_board.jpg" alt="Board background picker with Ivory, Parchment, Kraft, Cork and Slate papers." loading="lazy"></div>
+        </div>
+      </div>
+      <p class="cap" aria-live="polite"></p>
+    </div>
+  </div>
+</section>
+
+<!-- FINAL DESIGN: my screens -->
+<section class="sec light side" aria-labelledby="t-final">
+  <div class="grid">
+    <h2 class="title" id="t-final">Final Design</h2>
+    <div>
+      <p class="lead">Each screen pairs the final Figma frame with the working app running on an iPad. The first four are the screens I built.</p>
+    </div>
+  </div>
+
+  <div class="grid">
+    <h3 class="title">Timeline</h3>
+    <div>
+      <div class="copy">
+        <p>One row per person on a 7–11 p.m. axis. Solid spans are shown by the story, dashed spans are someone's claim, and dotted spans are the reader's hunch. The estimated time of death is shaded, and overlaps are visible but never called contradictions. The timeline has no data of its own: it is built from any clue with a time, so changing a clue's category on Sort restyles its span here.</p>
+      </div>
+    </div>
+    <div class="compare">
+      <figure><img src="assets/hifi2-08_timeline.jpg" alt="Figma hi-fi frame: The Night of the Murder timeline" loading="lazy"><figcaption>Figma hi-fi</figcaption></figure>
+      <figure><img src="assets/app-timeline.jpg" alt="Built app on iPad: The Night of the Murder timeline" loading="lazy"><figcaption>Built app on iPad</figcaption></figure>
+    </div>
+  </div>
+
+  <div class="grid">
+    <h3 class="title">Timeline Details</h3>
+    <div>
+      <div class="copy">
+        <p>Drag the time marker or tap a time to see who was where at that moment and which accounts back it up. A detail panel says whether an account is verified and lets the reader add an observation or use it in a theory.</p>
+      </div>
+    </div>
+    <div class="compare">
+      <figure><img src="assets/hifi2-09_timeline_expanded.jpg" alt="Figma hi-fi frame: what is known at 9:30 p.m." loading="lazy"><figcaption>Figma hi-fi</figcaption></figure>
+      <figure><img src="assets/app-moment.jpg" alt="Built app on iPad: what is known at 9:30 p.m." loading="lazy"><figcaption>Built app on iPad</figcaption></figure>
+    </div>
+  </div>
+
+  <div class="grid">
+    <h3 class="title">Theories</h3>
+    <div>
+      <div class="copy">
+        <p>A drag-ranked suspect lineup with motive, means and opportunity markers. Competing theories sit side by side, each listing what it accounts for and what it leaves unexplained, with the reader's own confidence. "Make your case" assembles the argument from the clues the reader cited, and a devil's advocate prompt asks what would have to be true for their #2 to be guilty, without ever hinting at the answer.</p>
+      </div>
+    </div>
+    <div class="compare">
+      <figure><img src="assets/hifi2-10_theories.jpg" alt="Figma hi-fi frame: theories and suspect lineup" loading="lazy"><figcaption>Figma hi-fi</figcaption></figure>
+      <figure><img src="assets/app-theories.jpg" alt="Built app on iPad: theories and suspect lineup" loading="lazy"><figcaption>Built app on iPad</figcaption></figure>
+    </div>
+  </div>
+
+  <div class="grid">
+    <h3 class="title">Recap</h3>
+    <div>
+      <div class="copy">
+        <p>A recap built only from the reader's own notes, up to the chapter they choose. Move the chapter back and later clues disappear. Nothing in it comes from outside the reader's own reading, so it can't spoil anything.</p>
+      </div>
+    </div>
+    <div class="compare">
+      <figure><img src="assets/hifi2-03_recap.jpg" alt="Figma hi-fi frame: spoiler-safe recap" loading="lazy"><figcaption>Figma hi-fi</figcaption></figure>
+      <figure><img src="assets/app-recap.jpg" alt="Built app on iPad: spoiler-safe recap" loading="lazy"><figcaption>Built app on iPad</figcaption></figure>
+    </div>
+  </div>
+
+  <div class="grid">
+    <h3 class="title">Tiffany and Hemosoo's Screens</h3>
+    <div>
+      <div class="copy">
+        <p>Quick Capture, Sort, Cast and The Book, built by Tiffany and Hemosoo on the same shared data. An edit on any screen shows up on every other one.</p>
+      </div>
+    </div>
+    <div class="col2 media">
+      <div class="panel carousel" role="region" aria-roledescription="carousel" aria-label="Tiffany and Hemosoo's screens">
+        <div class="track" tabindex="0">
+          <div class="slide" data-cap="Quick Capture: a voice note, a photo of the page or a written note, stamped with the chapter"><img src="assets/hifi2-05_quick-capture.jpg" alt="Quick capture modal with voice note, photo, written note and time and place tabs." loading="lazy"></div>
+          <div class="slide" data-cap="Sort: drag each clipping into Fact, Testimony or Conjecture"><img src="assets/hifi2-06_sorting-the-evidence.jpg" alt="Sort screen with an in-tray above Fact, Testimony and Conjecture columns." loading="lazy"></div>
+          <div class="slide" data-cap="Cast: people headlined by trait, with every clue linked to them"><img src="assets/hifi2-07_cast.jpg" alt="Cast screen with trait-first stamped character cards." loading="lazy"></div>
+          <div class="slide" data-cap="The Book: read the public-domain text and clip a passage into evidence"><img src="assets/hifi2-11_the-book.jpg" alt="In-app reader with highlights, margin notes and a clip-as-evidence toolbar." loading="lazy"></div>
+        </div>
+      </div>
+      <p class="cap" aria-live="polite"></p>
+    </div>
+  </div>
+</section>
+
+<!-- BUILDING IT (dark) -->
+<section class="sec dark side" aria-labelledby="t-build">
+  <div class="grid">
+    <h2 class="title" id="t-build">Building It</h2>
+    <div>
+      <p class="lead">We built The Casebook in React and TypeScript and shipped it as a native iPad app through Capacitor, with every screen reading from one shared store.</p>
+      <div class="copy">
+        <p>I led the move from a desktop browser to the iPad: fitting every screen to 1194 × 834 with no page scrolling, 44px tap targets, press-and-hold drags so lists still scroll, and a WebKit test suite that taps through the app the way a TA would. The code was written with Claude Code and directed and reviewed by our team, and we logged every design choice the frames didn't cover so we could defend it.</p>
+        <ul class="rules two">
+          <li><span class="k">R1</span>Runs as a native iPad app, landscape</li>
+          <li><span class="k">R2</span>A style guide page with every element</li>
+          <li><span class="k">R3</span>Evidence board with labeled connections</li>
+          <li><span class="k">R4</span>Quick Capture by text, photo and voice</li>
+          <li><span class="k">R5</span>Sorting, in sync across every screen</li>
+          <li><span class="k">R6</span>Cases, reading progress, spoiler-safe recap</li>
+          <li><span class="k">R7</span>Timeline with time-based investigation</li>
+          <li><span class="k">R8</span>Suspect ranking and theory building</li>
+        </ul>
+        <p>Some features depend on things outside our control, so we designed honest states for when they break. The e-book panel says "Imported e-book," not "synced from your e-book library," because there is no real syncing. If a voice note can't be transcribed, the recording is kept, a one-line note says why, and the reader can type the gist.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- REFLECTION (dark) -->
+<section class="sec dark side" aria-labelledby="t-reflection">
+  <div class="grid">
+    <h2 class="title" id="t-reflection">Reflection</h2>
+    <div>
+      <p class="lead">Do the research before falling for an interface.</p>
+      <div class="copy">
+        <p>Our schedule was meant to run in a straight line: research, findings, sketches, lo-fi, then a two-phase build. It slipped early because we had committed to an evidence board before talking to any readers, and the survey took longer to analyze than planned. The critique studio was the most useful moment of the project: one round of honest feedback changed the whole visual direction before we built the wrong thing.</p>
+        <p>Next time I would:</p>
+        <ul class="plain">
+          <li>Run user research before choosing any interface concept.</li>
+          <li>Pilot the survey so every scale reads the same way to everyone.</li>
+          <li>Check the technical scope with our TA earlier, so we don't overbuild.</li>
+          <li>Ask for more peer critiques along the way, not only at the studio.</li>
+          <li>Settle the target device on day one and test on a real iPad from the first week.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<script>
+(function () {
+  var v = document.querySelector('.hero-video video');
+  if (v && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { v.removeAttribute('autoplay'); v.pause(); v.controls = true; }
+})();
+</script>
+<script>
+(function () {
+  document.querySelectorAll('.carousel').forEach(function (car) {
+    var track = car.querySelector('.track');
+    var slides = Array.prototype.slice.call(track.querySelectorAll('.slide'));
+    var cap = car.parentElement.querySelector('.cap');
+    var label = car.getAttribute('aria-label') || 'Slide';
+    var index = 0;
+
+    slides.forEach(function (s, i) {
+      s.setAttribute('role', 'group');
+      s.setAttribute('aria-roledescription', 'slide');
+      s.setAttribute('aria-label', (i + 1) + ' of ' + slides.length);
+    });
+
+    function setCaption() { if (cap) cap.textContent = slides[index].getAttribute('data-cap') || ''; }
+    setCaption();
+    if (slides.length < 2) return;
+
+    var prev = document.createElement('button');
+    prev.className = 'nav-btn prev'; prev.type = 'button'; prev.textContent = '‹';
+    prev.setAttribute('aria-label', 'Previous ' + label + ' image');
+    var next = document.createElement('button');
+    next.className = 'nav-btn next'; next.type = 'button'; next.textContent = '›';
+    next.setAttribute('aria-label', 'Next ' + label + ' image');
+    var dots = document.createElement('div');
+    dots.className = 'dots';
+    var dotButtons = slides.map(function (_, i) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.setAttribute('aria-label', 'Show image ' + (i + 1) + ' of ' + slides.length);
+      b.addEventListener('click', function () { go(i); });
+      dots.appendChild(b);
+      return b;
+    });
+    car.appendChild(prev); car.appendChild(next); car.appendChild(dots);
+
+    function render() {
+      dotButtons.forEach(function (b, i) { b.setAttribute('aria-current', i === index ? 'true' : 'false'); });
+      prev.disabled = index === 0;
+      next.disabled = index === slides.length - 1;
+      setCaption();
+    }
+    function go(i) {
+      index = Math.max(0, Math.min(slides.length - 1, i));
+      track.scrollTo({ left: slides[index].offsetLeft - track.offsetLeft, top: 0 });
+      render();
+    }
+    prev.addEventListener('click', function () { go(index - 1); });
+    next.addEventListener('click', function () { go(index + 1); });
+    track.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight') { e.preventDefault(); go(index + 1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); go(index - 1); }
+    });
+    var t;
+    track.addEventListener('scroll', function () {
+      clearTimeout(t);
+      t = setTimeout(function () {
+        var i = Math.round(track.scrollLeft / track.clientWidth);
+        if (i !== index) { index = i; render(); }
+      }, 80);
+    }, { passive: true });
+    if ('ResizeObserver' in window) {
+      new ResizeObserver(function () {
+        track.style.scrollBehavior = 'auto';
+        track.scrollLeft = slides[index].offsetLeft - track.offsetLeft;
+        track.style.scrollBehavior = '';
+      }).observe(track);
+    }
+    render();
+  });
+})();
+</script>
+</body>
+</html>
